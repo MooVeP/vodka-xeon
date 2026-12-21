@@ -1,4 +1,17 @@
 
+name: Build VODKA for Xeon x86-64-v2
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
       - name: Extract prepared VODKA source
         shell: pwsh
         run: |
@@ -8,7 +21,7 @@
           }
 
       - name: Install Rust
-        uses: dtolnay/rust-toolchain@1.98.1
+        uses: dtolnay/rust-toolchain@stable
         with:
           targets: x86_64-pc-windows-msvc
 
@@ -16,7 +29,6 @@
         uses: pnpm/action-setup@v4
         with:
           version: 10
-          run_install: false
 
       - name: Install Node.js
         uses: actions/setup-node@v4
