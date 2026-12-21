@@ -31,7 +31,21 @@ jobs:
           if ($content -notmatch '"lahf_lm"') {
             throw "lahf_lm entry not found"
           }
-          $content = [regex]::Replace($content, '(?m)^\s*"lahf_lm",\s*\r?\n', '')
+          
+          
+$content = [regex]::Replace(
+    $content,
+    '(?m)^\s*"lahf_lm"\s*,?\s*\r?\n',
+    ''
+)
+
+if ($content -match '"lahf_lm"') {
+    throw "Failed to remove lahf_lm from cpu.rs"
+}
+
+Set-Content -Path $cpuFile -Value $content -NoNewline -Encoding utf8
+Write-Host "Successfully removed lahf_lm."
+
           Set-Content -Path $cpuFile -Value $content -NoNewline -Encoding utf8
 
       - name: Install Rust
