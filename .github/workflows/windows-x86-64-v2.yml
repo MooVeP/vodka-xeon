@@ -1,0 +1,41 @@
+
+      - name: Extract prepared VODKA source
+        shell: pwsh
+        run: |
+          Expand-Archive -LiteralPath .\vodka-0.8.1-x86-64-v2-cloud-build.zip -DestinationPath .\source -Force
+          if (-not (Test-Path .\source\vodka-0.8.1\scripts\build-release.ps1)) {
+            throw "Source archive has an unexpected layout."
+          }
+
+      - name: Install Rust
+        uses: dtolnay/rust-toolchain@1.98.1
+        with:
+          targets: x86_64-pc-windows-msvc
+
+      - name: Install pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 10
+          run_install: false
+
+      - name: Install Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+          cache-dependency-path: source/vodka-0.8.1/launcher/pnpm-lock.yaml
+
+      - name: Build portable VODKA release
+        shell: pwsh
+        working-directory: source/vodka-0.8.1
+        run: ./scripts/build-release.ps1 -SkipInstaller -AllowDirty
+
+      - name: Upload portable build
+        uses: actions/upload-artifact@v4
+        with:
+          name: VODKA-0.8.1-x86-64-v2-Windows
+          path: |
+            source/vodka-0.8.1/dist/*.zip
+            source/vodka-0.8.1/dist/SHA256SUMS.txt
+          if-no-files-found: error
+          retention-days: 14
