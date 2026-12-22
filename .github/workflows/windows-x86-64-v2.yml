@@ -1,13 +1,11 @@
-
 name: Build VODKA for Xeon x86-64-v2
 
-on:
+"on":
   workflow_dispatch:
 
 jobs:
   build:
     runs-on: windows-latest
-
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -29,14 +27,22 @@ jobs:
           }
 
           $content = Get-Content -Raw $cpuFile
-          $content = [regex]::Replace($content, '(?m)^\s*"lahf_lm"\s*,?\s*\r?\n', '')
+          if ($content -notmatch '"lahf_lm"') {
+            throw "lahf_lm was not found in cpu.rs; inspect the source before building."
+          }
+
+          $content = [regex]::Replace(
+            $content,
+            '(?m)^[ \t]*"lahf_lm",?[ \t]*\r?\n',
+            ''
+          )
 
           if ($content -match '"lahf_lm"') {
-            throw "Failed to remove lahf_lm"
+            throw "Failed to remove lahf_lm from cpu.rs"
           }
 
           Set-Content -Path $cpuFile -Value $content -NoNewline -Encoding utf8
-          Write-Host "CPU feature patch applied."
+          Write-Host "Removed unsupported lahf_lm feature from CPU detection."
 
       - name: Install Rust
         uses: dtolnay/rust-toolchain@stable
