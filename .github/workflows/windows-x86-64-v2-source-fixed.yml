@@ -14,13 +14,13 @@ jobs:
       - name: Extract prepared VODKA source
         shell: pwsh
         run: |
-          Expand-Archive -LiteralPath .\vodka-0.8.1-x86-64-v2-source-fixed.zip -DestinationPath .\source -Force
+          Expand-Archive -LiteralPath .\vodka-0.8.1-x86-64-v2-source-fixed2.zip -DestinationPath .\source -Force
           if (-not (Test-Path .\source\vodka-0.8.1\scripts\build-release.ps1)) {
             throw "Source archive has an unexpected layout."
           }
           $cpuFile = ".\source\vodka-0.8.1\launcher\src-tauri\src\cpu.rs"
-          if ((Get-Content -Raw $cpuFile) -notmatch '"lahfsahf"') {
-            throw "Patched cpu.rs does not contain the supported lahfsahf feature name."
+          if ((Get-Content -Raw $cpuFile) -match '"lahf_lm"|"lahfsahf"') {
+            throw "cpu.rs still contains an unsupported Rust feature name."
           }
 
       - name: Install Rust
